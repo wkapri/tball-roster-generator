@@ -79,6 +79,7 @@ p.bench span.o{background:var(--line);color:var(--mute)}
 const PLAYERS = ['Alex','Leo','Alistair','Gus','Harrison','Hamish','Luca','Liam','Caspar','Prim','Jian'].sort((a, b) => a.localeCompare(b));
 const POSITIONS = ['Pitcher','Catcher','1st Base','2nd Base','3rd Base','Shortstop','Left Field','Centrefield','Right Field'];
 const OUTFIELD = ['Centrefield','Left Field','Right Field']; // drop order when short of players
+const DROP_ORDER = [...OUTFIELD, 'Shortstop'];
 
 function shuffle(a) {
   a = a.slice();
@@ -94,8 +95,8 @@ const genOrder = (present) => shuffle(present);
 // history: accepted innings, each {player: position|'Bench'}. Returns same shape, or null if impossible.
 function genInning(present, history) {
   const n = present.length;
-  if (n < 6) return null;
-  const drop = n < 9 ? OUTFIELD.slice(0, 9 - n) : [];
+  if (n < 5) return null;
+  const drop = n < 9 ? DROP_ORDER.slice(0, 9 - n) : [];
   const slots = POSITIONS.filter(p => !drop.includes(p));
   const everBenched = new Set(history.flatMap(h => present.filter(p => h[p] === 'Bench')));
   const pool = present.filter(p => !everBenched.has(p));
@@ -121,7 +122,7 @@ function genInning(present, history) {
 }
 
 const KEY = 'tball-roster-v1';
-const MIN_PLAYERS = 6;
+const MIN_PLAYERS = 5;
 const fresh = () => ({ absent: [], order: null, innings: [], pending: null, error: null, orig: {} }); // orig: inning index -> lineup before manual edits
 let state = fresh();
 let lastAccept = 0;
@@ -203,7 +204,7 @@ function runSelfTest() {
   testing = true;
   const failures = [];
   const fail = (m) => { if (failures.length < 20) failures.push(m); };
-  for (let n = 6; n <= 11; n++) {
+  for (let n = 5; n <= 11; n++) {
     const present = PLAYERS.slice(0, n);
     for (let g = 0; g < 1000; g++) {
       const hist = [];
@@ -220,7 +221,7 @@ function runSelfTest() {
         if (n >= 9 && field.length !== 9) fail(`n=${n}: not all positions filled`);
         if (n < 9) {
           const dropped = POSITIONS.filter(p => !field.includes(p));
-          const want = { 8: 'Centrefield', 7: 'Left Field,Centrefield', 6: 'Left Field,Centrefield,Right Field' }[n];
+          const want = { 8: 'Centrefield', 7: 'Left Field,Centrefield', 6: 'Left Field,Centrefield,Right Field', 5: 'Shortstop,Left Field,Centrefield,Right Field' }[n];
           if (dropped.join() !== want) fail(`n=${n}: bad drop`);
         }
         for (const p of present) {
@@ -233,8 +234,8 @@ function runSelfTest() {
   // state layer
   const check = (c, m) => { if (!c) fail(m); };
   check(POSITIONS.every(p => POS_XY[p] && ZONE[p]), 'every position needs field coordinates and a zone');
-  state = fresh(); PLAYERS.slice(0, 6).forEach(toggleAbsent); startGame();
-  check(state.error && state.order === null && !state.pending, 'fewer than 6 present must error');
+  state = fresh(); PLAYERS.slice(0, 7).forEach(toggleAbsent); startGame();
+  check(state.error && state.order === null && !state.pending, 'fewer than 5 present must error');
   state = fresh(); startGame(); accept(); accept();
   check(state.order && state.innings.length === 0, 'double accept must not add inning');
   lastAccept = 0; accept();

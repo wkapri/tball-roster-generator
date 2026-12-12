@@ -28,7 +28,7 @@ A single self-contained `index.html` (no build step, no dependencies, hosted on 
 ## Inning generation
 `genInning(present, history)` is a pure function. `history` holds, per accepted inning, a map of player to position (or Bench or Out).
 - `n >= 9`: all 9 positions are filled. The `n - 9` benched players are chosen only from players never benched in an accepted inning.
-- `n < 9`: `9 - n` outfield positions are dropped in a fixed order: CF first, then LF, then RF. Minimum supported `n` is 6; below that the app shows a message and does not generate.
+- `n < 9`: `9 - n` positions are dropped in a fixed order: CF first, then LF, then RF, then Shortstop. Minimum supported `n` is 5; below that the app shows a message and does not generate.
 - Fielders are assigned by shuffled backtracking so that no player repeats a position they already played in an accepted inning.
 - If no valid assignment exists, return `null`; the UI shows a message and offers Undo.
 - Max `n` is 11, giving at most 8 bench turns over 4 innings, so the bench rule is always satisfiable.
@@ -67,7 +67,7 @@ One state object `{absent, order, innings, pending, error, orig}` saved to a sin
 ## Code layout
 Single `index.html`. A `PLAYERS` array at the top for editing the roster. Pure logic (`genOrder`, `genInning`, `subOut`) is separate from state actions and rendering.
 
-Opening the page with `#test` runs a self-check: 1000 random games for each player count 6 to 11, asserting every position is filled (or correctly dropped), no repeated bench, no repeated position; plus state-action cases (minimum players, double-tap on Accept, Undo, Reset, bad saved data) and the sit-out logic. Results print to the console and the page.
+Opening the page with `#test` runs a self-check: 1000 random games for each player count 5 to 11, asserting every position is filled (or correctly dropped), no repeated bench, no repeated position; plus state-action cases (minimum players, double-tap on Accept, Undo, Reset, bad saved data) and the sit-out logic. Results print to the console and the page.
 
 ## Out of scope
 Player pairing preferences, multiple teams, print or export, regenerating later innings after a sit-out edit. These can be added later.
