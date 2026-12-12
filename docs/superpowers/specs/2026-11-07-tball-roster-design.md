@@ -28,7 +28,7 @@ A single self-contained `index.html` (no build step, no dependencies, hosted on 
 ## Inning generation
 `genInning(present, history)` is a pure function. `history` holds, per accepted inning, a map of player to position (or Bench or Out).
 - `n >= 9`: all 9 positions are filled. The `n - 9` benched players are chosen only from players never benched in an accepted inning.
-- `n < 9`: `9 - n` outfield positions (LF, CF, RF) are dropped, chosen randomly each inning. Minimum supported `n` is 6; below that the app shows a message and does not generate.
+- `n < 9`: `9 - n` outfield positions are dropped in a fixed order: CF first, then LF, then RF. Minimum supported `n` is 6; below that the app shows a message and does not generate.
 - Fielders are assigned by shuffled backtracking so that no player repeats a position they already played in an accepted inning.
 - If no valid assignment exists, return `null`; the UI shows a message and offers Undo.
 - Max `n` is 11, giving at most 8 bench turns over 4 innings, so the bench rule is always satisfiable.

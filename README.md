@@ -23,7 +23,7 @@ If a player is injured or needs a break, tap their cell in the table for that in
 
 - No player is benched more than once.
 - No player plays the same position twice.
-- Fewer than 9 players: random outfield positions are dropped. Minimum 6 players.
+- Fewer than 9 players: outfield positions are dropped in order: Centrefield, then Left Field, then Right Field. Minimum 6 players.
 
 These apply when lineups are generated. Manual sit-out edits can break them.
 

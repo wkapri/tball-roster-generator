@@ -78,7 +78,7 @@ p.bench span.o{background:var(--line);color:var(--mute)}
 <script>
 const PLAYERS = ['Alex','Leo','Alistair','Gus','Harrison','Hamish','Luca','Liam','Caspar','Prim','Jian'].sort((a, b) => a.localeCompare(b));
 const POSITIONS = ['Pitcher','Catcher','1st Base','2nd Base','3rd Base','Shortstop','Left Field','Centrefield','Right Field'];
-const OUTFIELD = ['Left Field','Centrefield','Right Field'];
+const OUTFIELD = ['Centrefield','Left Field','Right Field']; // drop order when short of players
 
 function shuffle(a) {
   a = a.slice();
@@ -95,7 +95,7 @@ const genOrder = (present) => shuffle(present);
 function genInning(present, history) {
   const n = present.length;
   if (n < 6) return null;
-  const drop = n < 9 ? shuffle(OUTFIELD).slice(0, 9 - n) : [];
+  const drop = n < 9 ? OUTFIELD.slice(0, 9 - n) : [];
   const slots = POSITIONS.filter(p => !drop.includes(p));
   const everBenched = new Set(history.flatMap(h => present.filter(p => h[p] === 'Bench')));
   const pool = present.filter(p => !everBenched.has(p));
@@ -220,7 +220,8 @@ function runSelfTest() {
         if (n >= 9 && field.length !== 9) fail(`n=${n}: not all positions filled`);
         if (n < 9) {
           const dropped = POSITIONS.filter(p => !field.includes(p));
-          if (dropped.length !== 9 - n || dropped.some(p => !OUTFIELD.includes(p))) fail(`n=${n}: bad drop`);
+          const want = { 8: 'Centrefield', 7: 'Left Field,Centrefield', 6: 'Left Field,Centrefield,Right Field' }[n];
+          if (dropped.join() !== want) fail(`n=${n}: bad drop`);
         }
         for (const p of present) {
           if (hist.some(h => h[p] === r[p])) fail(`n=${n}: ${p} repeated ${r[p]}`);
